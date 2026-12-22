@@ -1,23 +1,25 @@
 # Project 04 — Sahabad Solution
 
-Case study specification and AI-ready scaffold for **Sahabad Solution** (`sahabad-solution`), designed for 100% client-side interactive deployment on **Vercel** with **Redux Toolkit** (no backend, no database).
+Standalone, **100% client-side** interactive case study and Redux Toolkit Admin Web App dispatch simulator for **Andika Ibnu Mubarok**'s portfolio (`sahabad-solution`), configured for static deployment on **Vercel**.
 
 > **Status:** `In Progress` (`statusConfirmed: true`)
 > **Disclosure:** `public` | **Confidential:** `false`
+>
+> **Simulation Disclaimer:** *Interactive client-side simulation using mock data (Redux state, no database). Not production data.*
+>
+> **Flow Notice:** *Simplified concept flow — order transitions and dispatch recommendations use illustrative client-side state.*
 
-## Summary
+## Case Study Overview
 
 A home-service platform in progress with separate customer, technician, and admin applications covering booking, assignment, status tracking, and scheduling.
 
-## Progress Note (`reported`)
+### Progress Note (`reported`)
 
 > *In progress. The admin web application is around 70% complete; the customer and technician mobile applications are still to be built, putting overall progress at roughly 30% (reported by the developer).*
 
-*(This developer-reported project progress figure is strictly separate from Project 01.)*
+*(This developer-reported project progress note is strictly distinct from Project 01.)*
 
-## Architecture Concept
-
-Three applications sharing one proposed REST API & Database:
+### Architecture Concept (3 Apps + Proposed Shared API)
 
 | App | Primary Users | Intended Responsibilities |
 | --- | --- | --- |
@@ -25,7 +27,9 @@ Three applications sharing one proposed REST API & Database:
 | Technician App | Technicians | Receive assigned jobs, update job status, manage schedule / multiple jobs |
 | Admin Web App | Operations admin | Monitor technicians & orders, view locations, location-based recommendations, assign & schedule technicians |
 
-## Feature Status Table
+### Feature Status Table
+
+All 8 core features are displayed as **`Planned`** until Andika confirms individual features as `Partial` or `Implemented`:
 
 | Feature | App | Status |
 | --- | --- | --- |
@@ -38,21 +42,64 @@ Three applications sharing one proposed REST API & Database:
 | Admin assignment decision | Admin | `Planned` |
 | Technician scheduling / multiple jobs | Technician/Admin | `Planned` |
 
-*(Updated to `Partial` / `Implemented` only once Andika confirms each specific feature.)*
+## Interactive Redux Toolkit Admin Dispatch Simulator (`src/store/sahabadSlice.ts`)
 
-## Planned Interactive Redux Demo (`sahabadSlice.ts`)
+- **Bookings Queue** — Mock service bookings across `Installation`, `Maintenance`, `Repair`, and `Delivery`, filterable by service type and status (`Booked`, `Assigned`, `In Progress`, `Completed`).
+- **New Mock Booking Form** — Add new mock service orders directly into Redux state.
+- **Distance/Zone-Based Technician Recommender** (`src/lib/recommender.ts`) — Pure deterministic ranking scoring eligibility (shift, daily job cap, time-slot conflicts), specialty match, zone match, distance (`km`), and current workload; highlights the top eligible match as **`Recommended`**.
+- **Dispatch & Linear Status Transitions** — Assign or reassign technicians (`Booked → Assigned`) and advance orders along the simplified concept flow (`Assigned → In Progress → Completed`), automatically updating active job counts and releasing slots upon completion.
+- **Reset Mock Data** — Restores exact deterministic initial seed state and clears persisted `localStorage`.
 
-- Simulate the **Admin Web App** dispatch view: list mock service bookings (installation, maintenance, repair, delivery) and mock technicians with zones/availability.
-- Show a zone/distance-based **recommended technician** for a selected booking.
-- Allow the admin to **Assign Technician** and advance order status (`Booked → Assigned → In Progress → Completed`) labeled as *"Simplified concept flow"*.
-- **Reset Mock Data** button restoring deterministic seed state.
+## Project Structure
 
-## Required SVG Diagram
+```text
+04-sahabad-solution/
+├─ .agents/                  # Antigravity rules & AI skills
+├─ .claude/                  # Claude Code memory, skills & slash commands
+├─ AGENTS.md / CLAUDE.md     # Agent instructions
+├─ scripts/check-content.ts  # Banned-word, TODO_ & sensitive-pattern scanner
+├─ src/
+│  ├─ components/
+│  │  ├─ case-study/         # StatusBadge, ProgressNoteCard, FeatureStatusTable, AtAGlance, TableOfContents, DecisionRecordCard
+│  │  ├─ demos/              # SahabadAdminDemo, SahabadToolbar, BookingsQueuePanel, TechnicianDispatchPanel
+│  │  ├─ diagrams/           # DiagramFigure, ThreeAppArchitectureDiagram, SimplifiedBookingFlowDiagram
+│  │  └─ layout/             # SkipLink, SiteHeader, ThemeToggle, SiteFooter, ContactLinks
+│  ├─ data/                  # profile.ts, project04.ts
+│  ├─ lib/                   # recommender.ts (pure distance/zone ranking), visibility.ts
+│  ├─ store/                 # index.ts (store + localStorage sync), sahabadSlice.ts
+│  ├─ styles/globals.css     # Stone + blue design tokens, light/dark, focus, reduced-motion
+│  └─ types/domain.ts        # Strict TypeScript domain models
+├─ tests/                    # recommender.test.ts, store.test.ts, content.test.ts, demo.test.tsx
+└─ vercel.json               # Security headers, asset caching & SPA fallback rewrite
+```
 
-3-app architecture + simplified concept flow (`Booking → Admin Review → Technician Assigned → Service Performed → Completed`).
+## Local Development & Quality Checks
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite dev server |
+| `npm run lint` | Run ESLint (TypeScript + React Hooks + `jsx-a11y`) |
+| `npm run typecheck` | Run `tsc --noEmit` (`strict: true`, `noUncheckedIndexedAccess: true`) |
+| `npm run test` | Run Vitest unit & component tests |
+| `npm run build` | Typecheck + Vite production build into `dist/` |
+| `npm run preview` | Preview production bundle locally |
+| `npm run check:content` | Scan `src/data/` and `dist/` for banned words, `TODO_`, and sensitive patterns |
+| `npm run check` | Full gate: `lint && typecheck && test && build && check:content` |
+
+## Deploy on Vercel
+
+1. Push this standalone repository's `main` branch to a **new** GitHub repository named `Leryv/04-sahabad-solution` (do **not** overwrite the existing 2025 `Leryv/sahabad-solution` website repo).
+2. In Vercel, import `Leryv/04-sahabad-solution`.
+3. Preset: **Vite** (`Build Command: npm run build`, `Output Directory: dist`).
+4. Deploy — `vercel.json` is already configured.
 
 ## AI Agent Configuration
 
 - `.agents/rules/project-standards.md` — Always-on Antigravity workspace rules
-- `.agents/skills/` & `.claude/skills/` — `content-sanitization-guard`, `sahabad-dispatch-simulator`
+- `.agents/skills/` & `.claude/skills/` — `content-sanitization-guard`, `sahabad-dispatch-simulator`, `vercel-static-qa`
 - `.claude/commands/` — `/check` and `/sanitize`
