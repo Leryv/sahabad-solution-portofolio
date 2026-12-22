@@ -1,6 +1,6 @@
-# Project 04 — Sahabad Solution
+# Sahabad Solution
 
-Standalone, **100% client-side** interactive case study and Redux Toolkit Admin Web App dispatch simulator for **Andika Ibnu Mubarok**'s portfolio (`sahabad-solution`), configured for static deployment on **Vercel**.
+Standalone, **100% client-side** interactive case study and Redux Toolkit Admin Web App dispatch simulator for **Andika Ibnu Mubarok**'s portfolio (`sahabad-solution-portofolio`), configured for static deployment on **Vercel**.
 
 > **Status:** `In Progress` (`statusConfirmed: true`)
 > **Disclosure:** `public` | **Confidential:** `false`
@@ -17,7 +17,7 @@ A home-service platform in progress with separate customer, technician, and admi
 
 > *In progress. The admin web application is around 70% complete; the customer and technician mobile applications are still to be built, putting overall progress at roughly 30% (reported by the developer).*
 
-*(This developer-reported project progress note is strictly distinct from Project 01.)*
+*(This developer-reported project progress note is strictly distinct from other enterprise case studies.)*
 
 ### Architecture Concept (3 Apps + Proposed Shared API)
 
@@ -53,7 +53,7 @@ All 8 core features are displayed as **`Planned`** until Andika confirms individ
 ## Project Structure
 
 ```text
-04-sahabad-solution/
+sahabad-solution-portofolio/
 ├─ .agents/                  # Antigravity rules & AI skills
 ├─ .claude/                  # Claude Code memory, skills & slash commands
 ├─ AGENTS.md / CLAUDE.md     # Agent instructions
@@ -93,8 +93,8 @@ npm run dev
 
 ## Deploy on Vercel
 
-1. Push this standalone repository's `main` branch to a **new** GitHub repository named `Leryv/04-sahabad-solution` (do **not** overwrite the existing 2025 `Leryv/sahabad-solution` website repo).
-2. In Vercel, import `Leryv/04-sahabad-solution`.
+1. Push this standalone repository's `main` branch to the GitHub repository [`Leryv/sahabad-solution-portofolio`](https://github.com/Leryv/sahabad-solution-portofolio) (separate from the existing 2025 `Leryv/sahabad-solution` website repo).
+2. In Vercel, import `Leryv/sahabad-solution-portofolio`.
 3. Preset: **Vite** (`Build Command: npm run build`, `Output Directory: dist`).
 4. Deploy — `vercel.json` is already configured.
 
