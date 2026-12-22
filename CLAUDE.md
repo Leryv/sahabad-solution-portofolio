@@ -1,6 +1,6 @@
 # CLAUDE.md — Project 04: Sahabad Solution
 
-Read `AGENTS.md` first before making any change in `04-sahabad-solution/`.
+Read `AGENTS.md` first before making any change in `sahabad-solution-portofolio/`.
 
 ## Key Rules
 - Render the confirmed **In Progress** status badge.
