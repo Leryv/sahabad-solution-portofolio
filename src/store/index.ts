@@ -6,6 +6,12 @@ import {
   sahabadReducer,
   type SahabadState,
 } from './sahabadSlice';
+import {
+  applyUiSideEffects,
+  createInitialUiState,
+  uiReducer,
+  type UiState,
+} from './uiSlice';
 
 export const STORAGE_KEY = 'andika_p04_redux_state_v1';
 
@@ -26,6 +32,10 @@ function loadPersistedSahabadState(): SahabadState | undefined {
     return {
       ...base,
       ...parsed,
+      services:
+        Array.isArray(parsed.services) && parsed.services.length === base.services.length
+          ? parsed.services
+          : base.services,
       validationError: null,
       actionNotice: null,
     };
@@ -34,14 +44,19 @@ function loadPersistedSahabadState(): SahabadState | undefined {
   }
 }
 
-export function createAppStore(preloadedSahabadState?: SahabadState) {
+export function createAppStore(
+  preloadedSahabadState?: SahabadState,
+  preloadedUiState?: UiState,
+) {
   return configureStore({
     reducer: {
       sahabad: sahabadReducer,
+      ui: uiReducer,
     },
-    preloadedState: preloadedSahabadState
-      ? { sahabad: preloadedSahabadState }
-      : undefined,
+    preloadedState: {
+      sahabad: preloadedSahabadState ?? createInitialSahabadState(),
+      ui: preloadedUiState ?? createInitialUiState(),
+    },
   });
 }
 
@@ -52,16 +67,26 @@ export type AppDispatch = AppStore['dispatch'];
 export const store = createAppStore(loadPersistedSahabadState());
 
 if (typeof window !== 'undefined') {
-  let lastSaved = '';
+  let lastSavedSahabad = '';
+  let lastUiKey = '';
+  const initialUi = store.getState().ui;
+  applyUiSideEffects(initialUi);
+  lastUiKey = `${initialUi.locale}:${initialUi.theme}`;
+
   store.subscribe(() => {
     try {
-      const current = store.getState().sahabad;
-      const serialized = JSON.stringify(current);
-      if (serialized === lastSaved) {
-        return;
+      const state = store.getState();
+      const serialized = JSON.stringify(state.sahabad);
+      if (serialized !== lastSavedSahabad) {
+        lastSavedSahabad = serialized;
+        window.localStorage.setItem(STORAGE_KEY, serialized);
       }
-      lastSaved = serialized;
-      window.localStorage.setItem(STORAGE_KEY, serialized);
+
+      const uiKey = `${state.ui.locale}:${state.ui.theme}`;
+      if (uiKey !== lastUiKey) {
+        lastUiKey = uiKey;
+        applyUiSideEffects(state.ui);
+      }
     } catch {
       // Ignore storage errors in restricted environments.
     }

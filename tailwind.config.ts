@@ -13,7 +13,11 @@ const config: Config = {
         'text-muted': 'var(--text-muted)',
         border: 'var(--border)',
         accent: 'var(--accent)',
+        'accent-hover': 'var(--accent-hover)',
+        'accent-soft': 'var(--accent-soft)',
         'accent-contrast': 'var(--accent-contrast)',
+        navy: 'var(--navy)',
+        'navy-secondary': 'var(--navy-secondary)',
         focus: 'var(--focus)',
       },
       fontFamily: {
@@ -37,7 +41,7 @@ const config: Config = {
         ],
       },
       maxWidth: {
-        page: '1120px',
+        page: '1280px',
         prose: '65ch',
       },
     },

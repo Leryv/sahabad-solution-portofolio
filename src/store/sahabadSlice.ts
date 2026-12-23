@@ -1,8 +1,10 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { INITIAL_FURNITURE_SERVICES } from '../data/furnitureServices';
 import { rankTechniciansForBooking } from '../lib/recommender';
 import type {
   BookingStatus,
   CoordinatesKm,
+  FurnitureServiceItem,
   ServiceBooking,
   ServiceType,
   ServiceZone,
@@ -23,6 +25,7 @@ export const ZONE_COORDS: Record<ServiceZone, CoordinatesKm> = {
 export interface SahabadState {
   bookings: ServiceBooking[];
   technicians: Technician[];
+  services: FurnitureServiceItem[];
   selectedBookingId: string | null;
   serviceFilter: ServiceFilter;
   statusFilter: StatusFilter;
@@ -37,72 +40,102 @@ const INITIAL_BOOKINGS: ServiceBooking[] = [
     bookingCode: 'ORD-201',
     customerLabel: 'Household A (mock)',
     serviceType: 'Installation',
+    serviceId: 'srv-wardrobe',
+    serviceTitle: 'Wardrobe Assembly',
+    roomLabel: 'Master Bedroom',
+    quantity: 1,
+    preferredDate: '2026-12-26',
     zone: 'Zone North',
     coordsKm: { x: 5.5, y: 11.4 },
     scheduledSlot: '09:00–11:00',
     status: 'Booked',
     assignedTechnicianId: null,
-    notes: 'Standard unit installation requested.',
+    notes: '3-door sliding wardrobe with wall anchoring requested.',
   },
   {
     id: 'SB-202',
     bookingCode: 'ORD-202',
     customerLabel: 'Household B (mock)',
     serviceType: 'Repair',
+    serviceId: 'srv-hinge',
+    serviceTitle: 'Cabinet Hinge & Slider Repair',
+    roomLabel: 'Pantry / Kitchen',
+    quantity: 4,
+    preferredDate: '2026-12-26',
     zone: 'Zone Central',
     coordsKm: { x: 5.2, y: 5.4 },
     scheduledSlot: '10:00–12:00',
     status: 'Booked',
     assignedTechnicianId: null,
-    notes: 'Inspection and repair for cooling fault.',
+    notes: 'Two upper hinges sagging and one drawer slider sticking.',
   },
   {
     id: 'SB-203',
     bookingCode: 'ORD-203',
     customerLabel: 'Household C (mock)',
     serviceType: 'Maintenance',
+    serviceId: 'srv-dining',
+    serviceTitle: 'Wood Dining Set Tightening & Care',
+    roomLabel: 'Dining Room',
+    quantity: 1,
+    preferredDate: '2026-12-27',
     zone: 'Zone East',
     coordsKm: { x: 11.6, y: 5.3 },
     scheduledSlot: '13:00–15:00',
     status: 'Booked',
     assignedTechnicianId: null,
-    notes: 'Routine quarterly maintenance check.',
+    notes: '6-seat wood dining set bolt check and felt pad replacement.',
   },
   {
     id: 'SB-204',
     bookingCode: 'ORD-204',
     customerLabel: 'Household D (mock)',
     serviceType: 'Delivery',
+    serviceId: 'srv-bedroom-delivery',
+    serviceTitle: 'Flat-Pack Bedroom Set Delivery',
+    roomLabel: 'Second Floor Bedroom',
+    quantity: 3,
+    preferredDate: '2026-12-27',
     zone: 'Zone West',
     coordsKm: { x: 1.5, y: 4.8 },
     scheduledSlot: '14:00–16:00',
     status: 'Booked',
     assignedTechnicianId: null,
-    notes: 'Scheduled spare-part drop-off.',
+    notes: 'Boxed bed frame and two nightstands; freight lift available.',
   },
   {
     id: 'SB-205',
     bookingCode: 'ORD-205',
     customerLabel: 'Household E (mock)',
     serviceType: 'Repair',
+    serviceId: 'srv-sofa',
+    serviceTitle: 'Sofa Frame Repair',
+    roomLabel: 'Living Room',
+    quantity: 1,
+    preferredDate: '2026-12-26',
     zone: 'Zone South',
     coordsKm: { x: 4.8, y: 1.3 },
     scheduledSlot: '09:00–11:00',
     status: 'Assigned',
     assignedTechnicianId: 'TECH-03',
-    notes: 'Technician assigned; awaiting field start.',
+    notes: 'Loose rear leg bracket and creaking armrest joint.',
   },
   {
     id: 'SB-206',
     bookingCode: 'ORD-206',
     customerLabel: 'Household F (mock)',
     serviceType: 'Installation',
+    serviceId: 'srv-kitchen',
+    serviceTitle: 'Kitchen Set Installation',
+    roomLabel: 'Kitchen Area',
+    quantity: 1,
+    preferredDate: '2026-12-26',
     zone: 'Zone North',
     coordsKm: { x: 6.1, y: 12.2 },
     scheduledSlot: '13:00–15:00',
     status: 'In Progress',
     assignedTechnicianId: 'TECH-01',
-    notes: 'Service currently in progress on site.',
+    notes: 'Upper cabinet mounting underway on site.',
   },
 ];
 
@@ -176,6 +209,16 @@ export function createInitialSahabadState(): SahabadState {
       specialties: [...t.specialties],
       scheduledSlots: [...t.scheduledSlots],
     })),
+    services: INITIAL_FURNITURE_SERVICES.map((s) => ({
+      ...s,
+      name: { ...s.name },
+      shortDesc: { ...s.shortDesc },
+      details: { ...s.details },
+      toolsIncluded: {
+        en: [...s.toolsIncluded.en],
+        id: [...s.toolsIncluded.id],
+      },
+    })),
     selectedBookingId: 'SB-201',
     serviceFilter: 'ALL',
     statusFilter: 'ALL',
@@ -188,6 +231,11 @@ export function createInitialSahabadState(): SahabadState {
 export interface CreateBookingPayload {
   customerLabel: string;
   serviceType: ServiceType;
+  serviceId?: string;
+  serviceTitle?: string;
+  roomLabel?: string;
+  quantity?: number;
+  preferredDate?: string;
   zone: ServiceZone;
   scheduledSlot: string;
   notes: string;
@@ -209,6 +257,15 @@ const sahabadSlice = createSlice({
     },
     clearValidationError(state) {
       state.validationError = null;
+    },
+    toggleServiceActive(state, action: PayloadAction<string>) {
+      const service = state.services.find((s) => s.id === action.payload);
+      if (!service) {
+        return;
+      }
+      service.active = !service.active;
+      state.validationError = null;
+      state.actionNotice = `${service.name.en} is now ${service.active ? 'Active' : 'Paused'}.`;
     },
     assignTechnician(
       state,
@@ -246,7 +303,6 @@ const sahabadSlice = createSlice({
         return;
       }
 
-      // Release previous technician if reassigning an Assigned booking.
       if (booking.assignedTechnicianId) {
         const previousTech = state.technicians.find(
           (t) => t.id === booking.assignedTechnicianId,
@@ -324,11 +380,26 @@ const sahabadSlice = createSlice({
       const seq = state.nextBookingSeq;
       state.nextBookingSeq += 1;
       const baseCoords = ZONE_COORDS[action.payload.zone];
+      const matchedCatalog = action.payload.serviceId
+        ? state.services.find((s) => s.id === action.payload.serviceId)
+        : undefined;
+
       const newBooking: ServiceBooking = {
         id: `SB-${seq}`,
         bookingCode: `ORD-${seq}`,
         customerLabel: customer,
         serviceType: action.payload.serviceType,
+        serviceId: action.payload.serviceId ?? matchedCatalog?.id,
+        serviceTitle:
+          action.payload.serviceTitle?.trim() ||
+          matchedCatalog?.name.en ||
+          `${action.payload.serviceType} Service`,
+        roomLabel: action.payload.roomLabel?.trim() || 'General Room',
+        quantity:
+          typeof action.payload.quantity === 'number' && action.payload.quantity > 0
+            ? action.payload.quantity
+            : 1,
+        preferredDate: action.payload.preferredDate?.trim() || '2026-12-28',
         zone: action.payload.zone,
         coordsKm: {
           x: Math.round((baseCoords.x + 0.3) * 10) / 10,
@@ -375,6 +446,7 @@ export const {
   setServiceFilter,
   setStatusFilter,
   clearValidationError,
+  toggleServiceActive,
   assignTechnician,
   advanceBookingStatus,
   createMockBooking,

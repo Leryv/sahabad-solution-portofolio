@@ -3,32 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sahabad Solution — Case Study · Andika Ibnu Mubarok</title>
+    <title>Sahabad Solution — Furniture Service Admin Demo · Andika Ibnu Mubarok</title>
     <meta
       name="description"
-      content="Case study and client-side Redux Toolkit Admin dispatch simulation for Sahabad Solution, a home-service platform in progress."
+      content="Case study and client-side Redux Toolkit Admin dispatch simulation for Sahabad Solution, a furniture installation and assembly service platform in progress."
     />
     <meta property="og:type" content="article" />
     <meta
       property="og:title"
-      content="Sahabad Solution — Case Study · Andika Ibnu Mubarok"
+      content="Sahabad Solution — Furniture Service Admin Demo · Andika Ibnu Mubarok"
     />
     <meta
       property="og:description"
-      content="A home-service platform in progress with separate customer, technician, and admin applications covering booking, assignment, status tracking, and scheduling."
+      content="A home-service platform in progress with separate customer, technician, and admin applications covering furniture installation booking, assignment, status tracking, and scheduling."
     />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0F2942" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#081526" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('andika_theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
+          var storedTheme = localStorage.getItem('andika_theme');
+          if (storedTheme === 'dark') {
             document.documentElement.classList.add('dark');
+          }
+          var storedLocale = localStorage.getItem('andika_locale');
+          if (storedLocale === 'id' || storedLocale === 'en') {
+            document.documentElement.setAttribute('lang', storedLocale);
           }
         } catch (e) {
           // Ignore storage access errors in restricted contexts.

@@ -19,6 +19,9 @@ export type FeatureState = 'implemented' | 'partial' | 'planned';
 
 export type LinkKind = 'web' | 'email' | 'whatsapp' | 'internal';
 
+export type Locale = 'en' | 'id';
+export type ThemeMode = 'light' | 'dark';
+
 export interface ContactChannel {
   id: 'email' | 'whatsapp' | 'linkedin' | 'instagram' | 'github';
   kind: LinkKind;
@@ -151,11 +154,30 @@ export interface CoordinatesKm {
   y: number;
 }
 
+export interface FurnitureServiceItem {
+  id: string;
+  code: string;
+  category: ServiceType;
+  name: Record<Locale, string>;
+  shortDesc: Record<Locale, string>;
+  details: Record<Locale, string>;
+  estimatedDuration: string;
+  crewSize: number;
+  baseRateLabel: string;
+  toolsIncluded: Record<Locale, string[]>;
+  active: boolean;
+}
+
 export interface ServiceBooking {
   id: string;
   bookingCode: string;
   customerLabel: string;
   serviceType: ServiceType;
+  serviceId?: string;
+  serviceTitle?: string;
+  roomLabel?: string;
+  quantity?: number;
+  preferredDate?: string;
   zone: ServiceZone;
   coordsKm: CoordinatesKm;
   scheduledSlot: string;

@@ -20,7 +20,15 @@ export const project04: CaseStudyP04Data = {
   disclosure: 'public',
   confidential: false,
   categories: ['Independent Products', 'Mobile Applications', 'System Integration'],
-  simulationStack: ['React', 'TypeScript', 'Redux Toolkit', 'Tailwind CSS', 'Vite'],
+  simulationStack: [
+    'React',
+    'TypeScript',
+    'Ant Design v5',
+    'React Router v6',
+    'Redux Toolkit',
+    'Tailwind CSS',
+    'Vite',
+  ],
   apiNote: 'Proposed: REST API shared by all three applications (exact per-app stack pending confirmation).',
   availabilityNote:
     'Independent product in progress — interactive Admin Web App dispatch simulation runs client-side',

@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const DATA_DIR = join(ROOT, 'src', 'data');
+const SRC_DIR = join(ROOT, 'src');
 const DIST_DIR = join(ROOT, 'dist');
 
 const TEXT_EXTENSIONS = new Set([
@@ -48,7 +49,15 @@ const BANNED_WORD_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   regex: new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'),
 }));
 
-const SENSITIVE_PATTERNS: Array<{ label: string; regex: RegExp; dataOnly?: boolean }> = [
+const CONFIDENTIAL_NAME_REGEX =
+  /\b(enesis|loginusa|taspen|digisign|ark\s*tms|arkfe|arkservice)\b/i;
+
+const SENSITIVE_PATTERNS: Array<{
+  label: string;
+  regex: RegExp;
+  dataOnly?: boolean;
+  scanVendor?: boolean;
+}> = [
   { label: 'TODO_ placeholder', regex: /TODO_/ },
   { label: 'localhost reference', regex: /\blocalhost\b/i, dataOnly: true },
   { label: 'internal hostname', regex: /\b[a-z0-9-]+\.(?:local|internal|corp)\b/i },
@@ -56,7 +65,11 @@ const SENSITIVE_PATTERNS: Array<{ label: string; regex: RegExp; dataOnly?: boole
   { label: 'secret literal', regex: /\bsecret\s*[:=]\s*["'`][^"'`]+["'`]/i },
   { label: 'api_key literal', regex: /\bapi_?key\s*[:=]\s*["'`][^"'`]+["'`]/i },
   { label: 'Bearer token', regex: /Bearer\s+[A-Za-z0-9._-]+/ },
-  { label: 'SQL connection string', regex: /\b(?:Data Source=|jdbc:|Server=[^;\s]+;)/i },
+  {
+    label: 'SQL connection string',
+    regex: /\b(?:Data Source=|jdbc:|Server=[^;\s]+;)/i,
+    scanVendor: true,
+  },
 ];
 
 const DATA_IPV4_REGEX =
@@ -97,17 +110,39 @@ interface Finding {
   sample: string;
 }
 
-function scanDirectory(dir: string, target: 'data' | 'dist'): { files: number; findings: Finding[] } {
+function scanDirectory(
+  dir: string,
+  target: 'data' | 'src' | 'dist',
+): { files: number; findings: Finding[] } {
   const files = listFiles(dir);
   const findings: Finding[] = [];
-  const ipv4Regex = target === 'data' ? DATA_IPV4_REGEX : DIST_PRIVATE_IPV4_REGEX;
+  const ipv4Regex = target === 'dist' ? DIST_PRIVATE_IPV4_REGEX : DATA_IPV4_REGEX;
 
   for (const file of files) {
     const raw = readFileSync(file, 'utf8');
     const text = stripWhitelisted(raw);
     const rel = relative(ROOT, file);
+    const name = basename(file);
+    const isVendorChunk = target === 'dist' && /^vendor-.*\.js$/i.test(name);
 
-    const shouldCheckBannedWords = target === 'data' || rel.endsWith('.html');
+    // Confidential reference names are checked across source/data and non-vendor dist assets.
+    if (!isVendorChunk) {
+      const confidentialMatch = CONFIDENTIAL_NAME_REGEX.exec(text);
+      if (confidentialMatch) {
+        findings.push({
+          file: rel,
+          rule: 'confidential reference name',
+          sample: confidentialMatch[0],
+        });
+      }
+    }
+
+    const isAppDistAsset =
+      target === 'dist' &&
+      (rel.endsWith('.html') || /^index-.*\.(?:js|css)$/i.test(name));
+
+    const shouldCheckBannedWords =
+      target === 'data' || (target === 'src' && rel.endsWith('.ts')) || isAppDistAsset;
 
     if (shouldCheckBannedWords) {
       for (const pattern of BANNED_WORD_PATTERNS) {
@@ -119,7 +154,10 @@ function scanDirectory(dir: string, target: 'data' | 'dist'): { files: number; f
     }
 
     for (const pattern of SENSITIVE_PATTERNS) {
-      if (target === 'dist' && rel.endsWith('.js') && pattern.dataOnly) {
+      if (isVendorChunk && !pattern.scanVendor) {
+        continue;
+      }
+      if (target !== 'data' && pattern.dataOnly) {
         continue;
       }
       const match = pattern.regex.exec(text);
@@ -128,9 +166,11 @@ function scanDirectory(dir: string, target: 'data' | 'dist'): { files: number; f
       }
     }
 
-    const ipMatch = ipv4Regex.exec(text);
-    if (ipMatch) {
-      findings.push({ file: rel, rule: 'IPv4 address', sample: ipMatch[0] });
+    if (target !== 'src') {
+      const ipMatch = ipv4Regex.exec(text);
+      if (ipMatch) {
+        findings.push({ file: rel, rule: 'IPv4 address', sample: ipMatch[0] });
+      }
     }
   }
 
@@ -147,16 +187,24 @@ if (!existsSync(DIST_DIR)) {
 }
 
 const dataResult = scanDirectory(DATA_DIR, 'data');
+const srcResult = scanDirectory(SRC_DIR, 'src');
 const distResult = scanDirectory(DIST_DIR, 'dist');
 
 console.log(
   `[check:content] src/data/: ${dataResult.files} files scanned, ${dataResult.findings.length} findings`,
 );
 console.log(
+  `[check:content] src/:      ${srcResult.files} files scanned, ${srcResult.findings.length} findings`,
+);
+console.log(
   `[check:content] dist/:     ${distResult.files} files scanned, ${distResult.findings.length} findings`,
 );
 
-const allFindings = [...dataResult.findings, ...distResult.findings];
+const allFindings = [
+  ...dataResult.findings,
+  ...srcResult.findings,
+  ...distResult.findings,
+];
 if (allFindings.length > 0) {
   for (const finding of allFindings) {
     console.error(`  FAIL ${finding.file} — ${finding.rule} (${finding.sample})`);

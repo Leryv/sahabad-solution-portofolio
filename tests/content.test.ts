@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { INITIAL_FURNITURE_SERVICES } from '../src/data/furnitureServices';
 import { profile } from '../src/data/profile';
 import { project04 } from '../src/data/project04';
+import { FEATURE_TRANSLATIONS, UI_COPY } from '../src/data/translations';
 import {
   getVisibleChannels,
   getVisibleContribution,
@@ -46,13 +48,22 @@ describe('Project 04 content and visibility rules', () => {
     expect(project04.features.every((f) => f.state === 'planned')).toBe(true);
   });
 
-  it('contains no banned hype words', () => {
-    const serialized = JSON.stringify({ profile, project04 });
+  it('contains no banned hype words or confidential reference names across EN/ID data', () => {
+    const serialized = JSON.stringify({
+      profile,
+      project04,
+      INITIAL_FURNITURE_SERVICES,
+      FEATURE_TRANSLATIONS,
+      UI_COPY,
+    });
     for (const word of BANNED_WORDS) {
       expect(serialized.toLowerCase()).not.toMatch(
         new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'),
       );
     }
+    expect(serialized).not.toMatch(
+      /\b(enesis|loginusa|taspen|digisign|ark\s*tms|arkfe|arkservice)\b/i,
+    );
   });
 
   it('validates contact schemes and keeps GitHub hidden by default', () => {

@@ -1,19 +1,34 @@
-import type { DiagramMeta } from '../../types/domain';
+import type { DiagramMeta, Locale } from '../../types/domain';
 import { DiagramFigure } from './DiagramFigure';
 
 interface SimplifiedBookingFlowDiagramProps {
   meta: DiagramMeta;
+  locale?: Locale;
 }
 
-const STEPS = [
-  { title: '1. Booking', sub: 'Customer request', accent: false },
+const STEPS_EN = [
+  { title: '1. Request', sub: 'Furniture booking', accent: false },
   { title: '2. Admin Review', sub: 'Zone & slot check', accent: true },
-  { title: '3. Assigned', sub: 'Technician linked', accent: true },
-  { title: '4. In Progress', sub: 'Service performed', accent: false },
+  { title: '3. Scheduled', sub: 'Technician assigned', accent: true },
+  { title: '4. On-Site', sub: 'Service performed', accent: false },
   { title: '5. Completed', sub: 'Slot released', accent: true },
 ];
 
-export function SimplifiedBookingFlowDiagram({ meta }: SimplifiedBookingFlowDiagramProps) {
+const STEPS_ID = [
+  { title: '1. Permintaan', sub: 'Pesan layanan', accent: false },
+  { title: '2. Tinjauan Admin', sub: 'Cek zona & slot', accent: true },
+  { title: '3. Terjadwal', sub: 'Teknisi ditugaskan', accent: true },
+  { title: '4. Di Lokasi', sub: 'Pekerjaan berjalan', accent: false },
+  { title: '5. Selesai', sub: 'Slot dilepas', accent: true },
+];
+
+export function SimplifiedBookingFlowDiagram({
+  meta,
+  locale = 'en',
+}: SimplifiedBookingFlowDiagramProps) {
+  const isId = locale === 'id';
+  const steps = isId ? STEPS_ID : STEPS_EN;
+
   return (
     <DiagramFigure meta={meta}>
       <svg
@@ -37,11 +52,11 @@ export function SimplifiedBookingFlowDiagram({ meta }: SimplifiedBookingFlowDiag
           </marker>
         </defs>
 
-        <text x="14" y="18" fill="var(--text-muted)" fontSize="11" fontWeight="600">
-          Simplified concept flow
+        <text x="14" y="18" fill="var(--accent)" fontSize="11" fontWeight="600">
+          {isId ? 'Alur konsep yang disederhanakan' : 'Simplified concept flow'}
         </text>
 
-        {STEPS.map((step, idx) => {
+        {steps.map((step, idx) => {
           const x = 14 + idx * 162;
           return (
             <g key={step.title}>
@@ -51,17 +66,30 @@ export function SimplifiedBookingFlowDiagram({ meta }: SimplifiedBookingFlowDiag
                 width={138}
                 height={70}
                 rx={8}
-                fill="var(--surface-muted)"
+                fill={step.accent ? 'var(--accent-soft)' : 'var(--surface-muted)'}
                 stroke={step.accent ? 'var(--accent)' : 'var(--border)'}
-                strokeWidth={step.accent ? 1.5 : 1}
+                strokeWidth={step.accent ? 1.8 : 1}
               />
-              <text x={x + 69} y={64} textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="600">
+              <text
+                x={x + 69}
+                y={64}
+                textAnchor="middle"
+                fill="var(--text)"
+                fontSize="12"
+                fontWeight="600"
+              >
                 {step.title}
               </text>
-              <text x={x + 69} y={83} textAnchor="middle" fill="var(--text-muted)" fontSize="11">
+              <text
+                x={x + 69}
+                y={83}
+                textAnchor="middle"
+                fill="var(--text-muted)"
+                fontSize="11"
+              >
                 {step.sub}
               </text>
-              {idx < STEPS.length - 1 && (
+              {idx < steps.length - 1 && (
                 <line
                   x1={x + 138}
                   y1={69}
