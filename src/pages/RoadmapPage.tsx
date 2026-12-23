@@ -1,28 +1,10 @@
-import {
-  CheckSquareOutlined,
-  ClockCircleOutlined,
-  InfoCircleOutlined,
-} from '@ant-design/icons';
-import {
-  Alert,
-  Card,
-  Col,
-  Collapse,
-  Progress,
-  Row,
-  Space,
-  Table,
-  Tag,
-  Typography,
-} from 'antd';
+import { Collapse, Progress, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
 import { project04 } from '../data/project04';
 import { FEATURE_TRANSLATIONS, UI_COPY } from '../data/translations';
 import { useAppSelector } from '../store';
 import type { AppArchitectureRow } from '../types/domain';
-
-const { Title, Text, Paragraph } = Typography;
 
 export function RoadmapPage() {
   const locale = useAppSelector((s) => s.ui.locale);
@@ -46,26 +28,50 @@ export function RoadmapPage() {
       title: copy.roadmap.colApp,
       dataIndex: 'app',
       key: 'app',
-      render: (val: string) => <span className="font-semibold text-text">{val}</span>,
+      render: (val: string) => (
+        <span className="text-[13px] font-semibold text-text">{val}</span>
+      ),
     },
     {
       title: copy.roadmap.colUsers,
       dataIndex: 'primaryUsers',
       key: 'primaryUsers',
+      render: (val: string) => (
+        <span className="text-[12px] text-text-muted">{val}</span>
+      ),
     },
     {
       title: copy.roadmap.colScope,
       dataIndex: 'responsibilities',
       key: 'responsibilities',
+      render: (val: string) => (
+        <span className="text-[12px] text-text-muted">{val}</span>
+      ),
     },
     {
       title: copy.roadmap.colState,
       dataIndex: 'stateNote',
       key: 'stateNote',
+      width: 240,
       render: (val: string) => (
-        <Tag bordered={false} color={val.includes('70%') ? 'orange' : 'default'}>
-          {val}
-        </Tag>
+        <span
+          className={
+            val.includes('70%')
+              ? 'studio-pill studio-pill-accent tabular-nums'
+              : 'studio-pill studio-pill-muted'
+          }
+        >
+          <span
+            className="studio-dot"
+            style={{
+              backgroundColor: val.includes('70%')
+                ? 'var(--accent)'
+                : 'var(--dot-maint)',
+            }}
+            aria-hidden="true"
+          />
+          <span>{val}</span>
+        </span>
       ),
     },
   ];
@@ -79,118 +85,166 @@ export function RoadmapPage() {
       key: feature.id,
       label: (
         <div className="flex flex-wrap items-center justify-between gap-2 pr-2">
-          <span className="font-medium text-text">{title}</span>
-          <Space size="small">
-            <Tag bordered={false}>{feature.app}</Tag>
-            <Tag
-              color="blue"
-              icon={<ClockCircleOutlined />}
-              style={{ fontWeight: 600, marginInlineEnd: 0 }}
-            >
-              {copy.plannedLabel}
-            </Tag>
-          </Space>
+          <span className="text-[13px] font-medium text-text">{title}</span>
+          <div className="flex items-center gap-1.5">
+            <span className="studio-pill studio-pill-muted">{feature.app}</span>
+            <span className="studio-pill">
+              <span
+                className="studio-dot"
+                style={{ backgroundColor: 'var(--dot-scheduled)' }}
+                aria-hidden="true"
+              />
+              <span>{copy.plannedLabel}</span>
+            </span>
+          </div>
         </div>
       ),
       children: (
-        <div className="space-y-2 text-sm text-text-muted">
-          <div className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+        <div className="space-y-1 text-[12px] text-text-muted">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.05em] text-text-muted">
             {copy.roadmap.expandHint}
           </div>
-          <p className="m-0">{detail}</p>
+          <p className="m-0 leading-relaxed">{detail}</p>
         </div>
       ),
     };
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Title level={1} style={{ margin: 0, fontSize: '1.65rem' }}>
+    <div className="space-y-5">
+      {/* Flat Editorial Header */}
+      <header className="border-b border-border pb-5">
+        <div className="mb-1.5 flex flex-wrap items-center gap-2">
+          <h1 className="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-text sm:text-[26px]">
             {copy.roadmap.pageTitle}
-          </Title>
-          <Tag
-            bordered={false}
-            style={{ backgroundColor: '#EA580C', color: '#FFFFFF', fontWeight: 600 }}
-          >
-            {copy.header.statusInProgress}
-          </Tag>
+          </h1>
+          <span className="studio-pill studio-pill-accent">
+            <span
+              className="studio-dot"
+              style={{ backgroundColor: 'var(--accent)' }}
+              aria-hidden="true"
+            />
+            <span>{copy.header.statusInProgress}</span>
+          </span>
         </div>
-        <Paragraph type="secondary" style={{ marginBottom: 0, maxWidth: '72ch' }}>
+        <p className="mb-0 mt-1 max-w-3xl text-[13px] leading-relaxed text-text-muted">
           {copy.roadmap.pageSubtitle}
-        </Paragraph>
+        </p>
+      </header>
+
+      {/* Quiet inline disclaimer strip */}
+      <div className="studio-disclaimer" role="note">
+        {copy.disclaimer}
       </div>
 
-      {/* Reported Progress Card */}
-      <Card
-        title={
-          <div className="flex flex-wrap items-center gap-2">
-            <span>{copy.roadmap.progressCardTitle}</span>
-            <Tag color="orange" bordered={false}>
-              {copy.reportedQualifier}
-            </Tag>
-          </div>
-        }
-      >
-        <Row gutter={[20, 20]}>
-          <Col xs={24} md={12}>
-            <div className="mb-1 flex items-center justify-between text-sm">
-              <span className="font-semibold text-text">{copy.roadmap.webLabel}</span>
-              <span className="font-mono font-semibold text-accent">
+      {/* 2-Column Developer-Reported Progress Ledger */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <h2 className="m-0 text-[14px] font-semibold text-text">
+            {copy.roadmap.progressCardTitle}
+          </h2>
+          <span className="studio-pill studio-pill-accent">
+            {copy.reportedQualifier}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="p-4 sm:p-5">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-[13px] font-semibold text-text">
+                {copy.roadmap.webLabel}
+              </span>
+              <span className="tabular-nums font-mono text-[13px] font-semibold text-accent">
                 ~70% ({copy.reportedQualifier})
               </span>
             </div>
-            <Progress percent={70} strokeColor="#EA580C" showInfo={false} />
-            <Text type="secondary" className="text-xs">
+            <Progress
+              percent={70}
+              strokeColor="#EA580C"
+              trailColor="var(--surface-muted)"
+              size={['100%', 6]}
+              showInfo={false}
+            />
+            <div className="mt-2 text-[11px] text-text-muted">
               {locale === 'id'
                 ? 'Komponen paling maju saat ini (dilaporkan oleh pengembang).'
                 : 'Most advanced component (reported by the developer).'}
-            </Text>
-          </Col>
-          <Col xs={24} md={12}>
-            <div className="mb-1 flex items-center justify-between text-sm">
-              <span className="font-semibold text-text">
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-[13px] font-semibold text-text">
                 {copy.roadmap.overallLabel}
               </span>
-              <span className="font-mono font-semibold text-accent">
+              <span className="tabular-nums font-mono text-[13px] font-semibold text-accent">
                 ~30% ({copy.reportedQualifier})
               </span>
             </div>
-            <Progress percent={30} strokeColor="#1E3A5F" showInfo={false} />
-            <Text type="secondary" className="text-xs">
+            <Progress
+              percent={30}
+              strokeColor="#1E3A5F"
+              trailColor="var(--surface-muted)"
+              size={['100%', 6]}
+              showInfo={false}
+            />
+            <div className="mt-2 text-[11px] text-text-muted">
               {copy.roadmap.separationNote}
-            </Text>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div className="rounded-lg border border-border bg-surface-muted p-3">
-              <div className="text-sm font-semibold text-text">
-                {copy.roadmap.mobileCustomerLabel}
-              </div>
-              <Tag className="mt-1.5" bordered={false}>
-                {copy.roadmap.notStartedLabel}
-              </Tag>
             </div>
-          </Col>
-          <Col xs={24} sm={12}>
-            <div className="rounded-lg border border-border bg-surface-muted p-3">
-              <div className="text-sm font-semibold text-text">
-                {copy.roadmap.mobileTechnicianLabel}
-              </div>
-              <Tag className="mt-1.5" bordered={false}>
-                {copy.roadmap.notStartedLabel}
-              </Tag>
-            </div>
-          </Col>
-        </Row>
-      </Card>
-
-      {/* Filter Cards by App */}
-      <div>
-        <div className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
-          {copy.roadmap.filterTitle}
+          </div>
         </div>
-        <Row gutter={[12, 12]}>
+
+        <div className="grid grid-cols-1 divide-y divide-border border-t border-border bg-bg sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="text-[12px] font-medium text-text">
+              {copy.roadmap.mobileCustomerLabel}
+            </span>
+            <span className="studio-pill studio-pill-muted">
+              <span
+                className="studio-dot"
+                style={{ backgroundColor: 'var(--dot-maint)' }}
+                aria-hidden="true"
+              />
+              <span>{copy.roadmap.notStartedLabel}</span>
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="text-[12px] font-medium text-text">
+              {copy.roadmap.mobileTechnicianLabel}
+            </span>
+            <span className="studio-pill studio-pill-muted">
+              <span
+                className="studio-dot"
+                style={{ backgroundColor: 'var(--dot-maint)' }}
+                aria-hidden="true"
+              />
+              <span>{copy.roadmap.notStartedLabel}</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Fused App Filter + 8 Planned Features */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="m-0 text-[14px] font-semibold text-text">
+              {copy.roadmap.moduleStatusHeading}
+            </h2>
+            <div className="mt-0.5 text-[11px] text-text-muted">
+              {copy.roadmap.filterTitle}
+            </div>
+          </div>
+          <span className="tabular-nums shrink-0 font-mono text-[11px] font-medium text-text-muted">
+            {filteredFeatures.length} {copy.roadmap.plannedCountSuffix}
+          </span>
+        </div>
+
+        <div
+          className="flex flex-wrap items-center gap-1.5 border-b border-border bg-bg px-4 py-2.5"
+          role="group"
+          aria-label={copy.roadmap.filterTitle}
+        >
           {appCategories.map((cat) => {
             const count =
               cat === 'ALL'
@@ -198,74 +252,58 @@ export function RoadmapPage() {
                 : project04.features.filter((f) => f.app === cat).length;
             const selected = appFilter === cat;
             return (
-              <Col xs={12} sm={8} md={4} lg={4} key={cat} className="min-w-[140px]">
-                <button
-                  type="button"
-                  onClick={() => setAppFilter(cat)}
-                  className="w-full rounded-lg border p-3 text-left transition"
-                  style={{
-                    borderColor: selected ? '#EA580C' : 'var(--border)',
-                    backgroundColor: selected
-                      ? 'var(--accent-soft)'
-                      : 'var(--surface)',
-                  }}
-                >
-                  <div className="text-xs font-semibold text-text-muted">
-                    {cat === 'ALL' ? copy.roadmap.allApps : cat}
-                  </div>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-bold text-text">{count}</span>
-                    <span className="text-xs text-accent">{copy.plannedLabel}</span>
-                  </div>
-                </button>
-              </Col>
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setAppFilter(cat)}
+                className="inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-[12px] transition"
+                style={{
+                  borderColor: selected ? 'var(--accent)' : 'var(--border)',
+                  backgroundColor: selected
+                    ? 'var(--accent-soft)'
+                    : 'var(--surface)',
+                  color: selected
+                    ? 'var(--in-progress-text)'
+                    : 'var(--text-muted)',
+                  fontWeight: selected ? 600 : 500,
+                }}
+              >
+                <span>{cat === 'ALL' ? copy.roadmap.allApps : cat}</span>
+                <span className="tabular-nums font-mono text-[10px] opacity-75">
+                  {count}
+                </span>
+              </button>
             );
           })}
-        </Row>
-      </div>
+        </div>
 
-      {/* All 8 Planned Features */}
-      <Card
-        title={
-          <div className="flex flex-wrap items-center gap-2">
-            <CheckSquareOutlined style={{ color: '#EA580C' }} />
-            <span>{copy.roadmap.moduleStatusHeading}</span>
-          </div>
-        }
-        extra={
-          <Text type="secondary" className="text-xs">
-            {filteredFeatures.length} {copy.roadmap.plannedCountSuffix}
-          </Text>
-        }
-      >
-        <Collapse items={collapseItems} defaultActiveKey={['f-booking', 'f-recommendation']} />
-      </Card>
-
-      <Alert
-        type="info"
-        showIcon
-        icon={<InfoCircleOutlined />}
-        message={copy.disclaimer}
-      />
-
-      {/* Three-App Table */}
-      <Card
-        title={copy.roadmap.threeAppHeading}
-        styles={{ body: { padding: 0 } }}
-        extra={
-          <Text type="secondary" className="hidden text-xs md:inline">
-            {copy.roadmap.apiNote}
-          </Text>
-        }
-      >
-        <Table
-          rowKey="app"
-          columns={appColumns}
-          dataSource={project04.apps}
-          pagination={false}
-          scroll={{ x: 640 }}
+        <Collapse
+          className="studio-collapse"
+          items={collapseItems}
+          defaultActiveKey={['f-booking', 'f-recommendation']}
         />
-      </Card>
+      </section>
+
+      {/* Three-Application Concept Table */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-col gap-1 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="m-0 text-[14px] font-semibold text-text">
+            {copy.roadmap.threeAppHeading}
+          </h2>
+          <span className="text-[11px] text-text-muted">
+            {copy.roadmap.apiNote}
+          </span>
+        </div>
+        <div className="studio-table">
+          <Table
+            rowKey="app"
+            columns={appColumns}
+            dataSource={project04.apps}
+            pagination={false}
+            scroll={{ x: 640 }}
+          />
+        </div>
+      </section>
     </div>
   );
 }

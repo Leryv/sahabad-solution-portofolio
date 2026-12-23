@@ -9,7 +9,6 @@ import {
   SunOutlined,
 } from '@ant-design/icons';
 import {
-  Badge,
   Button,
   Drawer,
   Grid,
@@ -18,7 +17,6 @@ import {
   message,
   Segmented,
   Space,
-  Tag,
   Tooltip,
   Typography,
 } from 'antd';
@@ -39,6 +37,32 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+function BrandMark() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="26"
+        height="26"
+        rx="5"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="1.25"
+      />
+      <rect x="6" y="6" width="7" height="16" rx="1" fill="rgba(255,255,255,0.9)" />
+      <rect x="15" y="6" width="7" height="7" rx="1" fill="#EA580C" />
+      <rect x="15" y="15" width="7" height="7" rx="1" fill="rgba(255,255,255,0.28)" />
+    </svg>
+  );
+}
+
 export function AppShell({ children }: AppShellProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -53,45 +77,59 @@ export function AppShell({ children }: AppShellProps) {
 
   const copy = UI_COPY[locale];
   const isDesktop = Boolean(screens.lg);
+  const isDark = themeMode === 'dark';
   const openCount = bookings.filter((b) => b.status !== 'Completed').length;
 
   const navItems = [
     {
       key: '/',
-      icon: <DashboardOutlined />,
+      icon: <DashboardOutlined style={{ fontSize: 14 }} />,
       label: copy.nav.overview,
     },
     {
       key: '/bookings',
-      icon: <CalendarOutlined />,
+      icon: <CalendarOutlined style={{ fontSize: 14 }} />,
       label: (
         <span className="flex items-center justify-between gap-2">
           <span>{copy.nav.bookings}</span>
-          <Badge
-            count={openCount}
-            size="small"
+          <span
+            className="tabular-nums rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none"
             style={{
-              backgroundColor: location.pathname === '/bookings' ? '#0F2942' : '#EA580C',
-              color: '#FFFFFF',
+              backgroundColor:
+                location.pathname === '/bookings'
+                  ? 'rgba(234, 88, 12, 0.22)'
+                  : 'rgba(255, 255, 255, 0.1)',
+              color: location.pathname === '/bookings' ? '#FDBA74' : '#CBD5E1',
             }}
-          />
+          >
+            {openCount}
+          </span>
         </span>
       ),
     },
     {
       key: '/roadmap',
-      icon: <CompassOutlined />,
+      icon: <CompassOutlined style={{ fontSize: 14 }} />,
       label: copy.nav.roadmap,
     },
     {
       key: '/case-study',
-      icon: <BookOutlined />,
+      icon: <BookOutlined style={{ fontSize: 14 }} />,
       label: copy.nav.caseStudy,
     },
   ];
 
   const activeKey =
     navItems.find((item) => item.key === location.pathname)?.key ?? '/';
+
+  const routeLabel =
+    activeKey === '/bookings'
+      ? copy.nav.bookings
+      : activeKey === '/roadmap'
+        ? copy.nav.roadmap
+        : activeKey === '/case-study'
+          ? copy.nav.caseStudy
+          : copy.nav.overview;
 
   const handleNavigate = (key: string) => {
     navigate(key);
@@ -113,41 +151,41 @@ export function AppShell({ children }: AppShellProps) {
     <button
       type="button"
       onClick={() => handleNavigate('/')}
-      className="flex w-full items-center gap-3 border-b border-white/10 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-orange-400"
+      className="flex w-full items-center gap-2.5 border-b border-white/10 px-4 py-3 text-left transition hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-orange-400"
+      style={{ height: 48 }}
     >
-      <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold text-white"
-        style={{ backgroundColor: '#EA580C' }}
-        aria-hidden="true"
-      >
-        SS
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold leading-tight text-white">
+      <BrandMark />
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="truncate text-[13px] font-semibold text-white">
           Sahabad Solution
         </div>
-        <div className="truncate text-xs text-slate-300">{copy.brandSubtitle}</div>
+        <div className="truncate text-[10px] font-medium tracking-wide text-slate-400">
+          {copy.brandSubtitle}
+        </div>
       </div>
     </button>
   );
 
   const sidebarFooterNote = (
-    <div className="border-t border-white/10 p-4 text-xs text-slate-300">
-      <div className="mb-1.5 flex items-center gap-2">
+    <div className="border-t border-white/10 px-4 py-3.5 text-[11px] text-slate-300">
+      <div className="mb-1 flex items-center gap-1.5">
         <span
-          className="inline-block h-2 w-2 rounded-full"
-          style={{ backgroundColor: '#FB923C' }}
+          className="inline-block h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: isDark ? '#FB923C' : '#EA580C' }}
           aria-hidden="true"
         />
         <span className="font-semibold text-white">
           {project04.statusConfirmed ? copy.header.statusInProgress : ''}
         </span>
       </div>
-      <p className="m-0 leading-snug text-slate-300">
+      <div className="tabular-nums font-mono text-[10px] text-slate-400">
         {locale === 'id'
-          ? '~70% admin web · ~30% keseluruhan (dilaporkan oleh pengembang).'
-          : '~70% admin web · ~30% overall (reported by the developer).'}
-      </p>
+          ? '~70% web · ~30% total'
+          : '~70% web · ~30% overall'}
+      </div>
+      <div className="mt-0.5 text-[10px] leading-snug text-slate-400">
+        {copy.reportedQualifier}
+      </div>
     </div>
   );
 
@@ -156,14 +194,14 @@ export function AppShell({ children }: AppShellProps) {
       {contextHolder}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[2000] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[2000] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to content
       </a>
 
       {isDesktop && (
         <Sider
-          width={248}
+          width={220}
           className="sahabad-navy-sider sticky top-0 h-screen"
           theme="dark"
           style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}
@@ -171,13 +209,16 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex h-full flex-col justify-between">
             <div>
               {brandBlock}
+              <div className="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                {locale === 'id' ? 'Operasional' : 'Workspace'}
+              </div>
               <Menu
                 theme="dark"
                 mode="inline"
                 selectedKeys={[activeKey]}
                 items={navItems}
                 onClick={({ key }) => handleNavigate(key)}
-                className="sahabad-navy-menu mt-3"
+                className="sahabad-navy-menu mt-1"
                 aria-label="Primary navigation"
               />
             </div>
@@ -190,9 +231,9 @@ export function AppShell({ children }: AppShellProps) {
         placement="left"
         open={!isDesktop && mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
-        width={260}
+        width={240}
         styles={{
-          body: { padding: 0, backgroundColor: themeMode === 'dark' ? '#081526' : '#0F2942' },
+          body: { padding: 0, backgroundColor: isDark ? '#081526' : '#0F2942' },
           header: { display: 'none' },
         }}
         closable={false}
@@ -200,13 +241,16 @@ export function AppShell({ children }: AppShellProps) {
         <div className="flex h-full flex-col justify-between">
           <div>
             {brandBlock}
+            <div className="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+              {locale === 'id' ? 'Operasional' : 'Workspace'}
+            </div>
             <Menu
               theme="dark"
               mode="inline"
               selectedKeys={[activeKey]}
               items={navItems}
               onClick={({ key }) => handleNavigate(key)}
-              className="sahabad-navy-menu mt-3"
+              className="sahabad-navy-menu mt-1"
               aria-label="Mobile navigation"
             />
           </div>
@@ -216,51 +260,45 @@ export function AppShell({ children }: AppShellProps) {
 
       <Layout className="min-w-0">
         <Header
-          className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-white/10 px-4 sm:px-6"
+          className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border px-4 sm:px-6"
           style={{
-            height: 64,
+            height: 48,
             lineHeight: 'normal',
-            backgroundColor: themeMode === 'dark' ? '#081526' : '#0F2942',
+            backgroundColor: isDark ? '#0F1B2E' : '#FFFFFF',
           }}
         >
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             {!isDesktop && (
               <Button
                 type="text"
-                icon={<MenuOutlined style={{ color: '#FFFFFF' }} />}
+                size="small"
+                icon={<MenuOutlined style={{ color: isDark ? '#F8FAFC' : '#0F172A' }} />}
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label={copy.header.openMenu}
               />
             )}
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="truncate text-sm font-semibold text-white sm:text-base">
-                {navItems.find((i) => i.key === activeKey)?.key === '/bookings'
-                  ? copy.nav.bookings
-                  : activeKey === '/roadmap'
-                    ? copy.nav.roadmap
-                    : activeKey === '/case-study'
-                      ? copy.nav.caseStudy
-                      : copy.nav.overview}
-              </span>
-              {project04.statusConfirmed && (
-                <Tag
-                  bordered={false}
-                  style={{
-                    backgroundColor: '#EA580C',
-                    color: '#FFFFFF',
-                    fontWeight: 600,
-                    marginInlineEnd: 0,
-                  }}
-                >
-                  {copy.header.statusInProgress}
-                </Tag>
-              )}
-            </div>
+            <span className="truncate text-[13px] font-semibold text-text">
+              {routeLabel}
+            </span>
+            {project04.statusConfirmed && (
+              <>
+                <span className="hidden h-3.5 w-px bg-border sm:inline-block" aria-hidden="true" />
+                <span className="studio-pill studio-pill-accent hidden sm:inline-flex">
+                  <span
+                    className="studio-dot"
+                    style={{ backgroundColor: 'var(--accent)' }}
+                    aria-hidden="true"
+                  />
+                  <span>{copy.header.statusInProgress}</span>
+                </span>
+              </>
+            )}
           </div>
 
-          <Space size="small" align="center" wrap={false}>
+          <Space size={8} align="center" wrap={false}>
             <Segmented
               size="small"
+              className="studio-segmented"
               aria-label="Language switcher"
               value={locale}
               onChange={handleLocaleChange}
@@ -271,25 +309,25 @@ export function AppShell({ children }: AppShellProps) {
             />
             <Tooltip
               title={
-                themeMode === 'dark'
+                isDark
                   ? copy.header.switchToLight
                   : copy.header.switchToDark
               }
             >
               <Button
                 size="small"
-                type="text"
+                type="default"
                 onClick={() => dispatch(toggleTheme())}
                 aria-label={
-                  themeMode === 'dark'
+                  isDark
                     ? copy.header.switchToLight
                     : copy.header.switchToDark
                 }
                 icon={
-                  themeMode === 'dark' ? (
+                  isDark ? (
                     <SunOutlined style={{ color: '#FDBA74' }} />
                   ) : (
-                    <MoonOutlined style={{ color: '#E2E8F0' }} />
+                    <MoonOutlined style={{ color: '#475569' }} />
                   )
                 }
               />
@@ -298,11 +336,6 @@ export function AppShell({ children }: AppShellProps) {
               size="small"
               icon={<ReloadOutlined />}
               onClick={handleResetDemo}
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.1)',
-                borderColor: 'rgba(255,255,255,0.22)',
-                color: '#FFFFFF',
-              }}
             >
               <span className="hidden sm:inline">{copy.header.resetDemo}</span>
             </Button>
@@ -311,15 +344,17 @@ export function AppShell({ children }: AppShellProps) {
 
         <Content
           id="main-content"
-          className="mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-8"
+          className="mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-7"
         >
           {children}
         </Content>
 
-        <Footer className="border-t border-border px-4 py-5 text-center sm:px-6">
-          <div className="mx-auto flex max-w-page flex-col items-center justify-between gap-2 text-xs sm:flex-row">
-            <Text type="secondary">{copy.footer.note}</Text>
-            <Text type="secondary">
+        <Footer className="border-t border-border px-4 py-4 sm:px-6">
+          <div className="mx-auto flex max-w-page flex-col items-start justify-between gap-1.5 text-[11px] sm:flex-row sm:items-center">
+            <Text type="secondary" style={{ fontSize: 11 }}>
+              {copy.footer.note}
+            </Text>
+            <Text type="secondary" style={{ fontSize: 11 }}>
               {copy.footer.rights} · {profile.targetRole}
             </Text>
           </div>

@@ -1,4 +1,3 @@
-import { Tag } from 'antd';
 import { SERVICE_TYPE_LABEL, STATUS_DISPLAY } from '../../data/translations';
 import type { BookingStatus, Locale, ServiceType } from '../../types/domain';
 
@@ -9,17 +8,22 @@ export function ServiceCategoryTag({
   category: ServiceType;
   locale: Locale;
 }) {
-  const colorMap: Record<ServiceType, string> = {
-    Installation: 'orange',
-    Repair: 'volcano',
-    Maintenance: 'blue',
-    Delivery: 'geekblue',
+  const dotColorMap: Record<ServiceType, string> = {
+    Installation: 'var(--dot-install)',
+    Repair: 'var(--dot-repair)',
+    Maintenance: 'var(--dot-maint)',
+    Delivery: 'var(--dot-delivery)',
   };
 
   return (
-    <Tag color={colorMap[category]} bordered={false} style={{ fontWeight: 600 }}>
-      {SERVICE_TYPE_LABEL[category][locale]}
-    </Tag>
+    <span className="studio-pill">
+      <span
+        className="studio-dot"
+        style={{ backgroundColor: dotColorMap[category] }}
+        aria-hidden="true"
+      />
+      <span>{SERVICE_TYPE_LABEL[category][locale]}</span>
+    </span>
   );
 }
 
@@ -30,16 +34,23 @@ export function BookingStageTag({
   status: BookingStatus;
   locale: Locale;
 }) {
-  const styleMap: Record<BookingStatus, { color: string }> = {
-    Booked: { color: 'default' },
-    Assigned: { color: 'blue' },
-    'In Progress': { color: 'orange' },
-    Completed: { color: 'green' },
+  const configMap: Record<BookingStatus, { dot: string; className: string }> = {
+    Booked: { dot: 'var(--dot-maint)', className: 'studio-pill studio-pill-muted' },
+    Assigned: { dot: 'var(--dot-scheduled)', className: 'studio-pill' },
+    'In Progress': { dot: 'var(--dot-install)', className: 'studio-pill studio-pill-accent' },
+    Completed: { dot: 'var(--dot-success)', className: 'studio-pill' },
   };
 
+  const cfg = configMap[status];
+
   return (
-    <Tag color={styleMap[status].color} style={{ fontWeight: 600, marginInlineEnd: 0 }}>
-      {STATUS_DISPLAY[status][locale]}
-    </Tag>
+    <span className={cfg.className}>
+      <span
+        className="studio-dot"
+        style={{ backgroundColor: cfg.dot }}
+        aria-hidden="true"
+      />
+      <span>{STATUS_DISPLAY[status][locale]}</span>
+    </span>
   );
 }

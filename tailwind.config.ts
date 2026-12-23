@@ -21,24 +21,13 @@ const config: Config = {
         focus: 'var(--focus)',
       },
       fontFamily: {
-        sans: [
-          'ui-sans-serif',
-          'system-ui',
-          '-apple-system',
-          '"Segoe UI"',
-          'Roboto',
-          '"Helvetica Neue"',
-          'Arial',
-          'sans-serif',
-        ],
-        mono: [
-          'ui-monospace',
-          'SFMono-Regular',
-          '"JetBrains Mono"',
-          'Menlo',
-          'Consolas',
-          'monospace',
-        ],
+        sans: ['"Plus Jakarta Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      borderRadius: {
+        DEFAULT: '6px',
+        md: '6px',
+        lg: '6px',
       },
       maxWidth: {
         page: '1280px',

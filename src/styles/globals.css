@@ -26,6 +26,12 @@
   --danger-text: #991b1b;
   --neutral-bg: #f1f5f9;
   --neutral-text: #334155;
+  --dot-install: #ea580c;
+  --dot-repair: #b45309;
+  --dot-maint: #475569;
+  --dot-delivery: #0369a1;
+  --dot-success: #15803d;
+  --dot-scheduled: #1d4ed8;
 }
 
 .dark {
@@ -52,6 +58,12 @@
   --danger-text: #fca5a5;
   --neutral-bg: #182740;
   --neutral-text: #cbd5e1;
+  --dot-install: #fb923c;
+  --dot-repair: #f59e0b;
+  --dot-maint: #94a3b8;
+  --dot-delivery: #38bdf8;
+  --dot-success: #4ade80;
+  --dot-scheduled: #60a5fa;
 }
 
 @layer base {
@@ -65,19 +77,23 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
-    line-height: 1.55;
+    font-family: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
     margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .ant-typography h1,
+  h1.ant-typography,
+  h2.ant-typography,
+  h3.ant-typography {
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
@@ -88,14 +104,55 @@
   code,
   pre,
   kbd {
-    font-family:
-      ui-monospace,
-      SFMono-Regular,
-      'JetBrains Mono',
-      Menlo,
-      Consolas,
-      monospace;
+    font-family: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quiet inline editorial disclaimer strip */
+.studio-disclaimer {
+  border-left: 2px solid var(--border);
+  padding: 2px 0 2px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Crisp hairline status pill */
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.studio-pill-muted {
+  color: var(--text-muted);
+  background-color: var(--surface-muted);
+}
+
+.studio-pill-accent {
+  border-color: rgba(234, 88, 12, 0.35);
+  background-color: var(--accent-soft);
+  color: var(--in-progress-text);
+}
+
+.studio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
 }
 
 .badge-in-progress {
@@ -123,7 +180,7 @@
   color: var(--neutral-text);
 }
 
-/* Custom Ant Design sidebar menu styling for deep navy shell */
+/* Deep navy left navigation rail — flat & restrained */
 .sahabad-navy-sider {
   background-color: var(--navy) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -134,26 +191,113 @@
 }
 
 .sahabad-navy-menu.ant-menu-dark .ant-menu-item {
+  position: relative;
   color: #cbd5e1;
-  border-radius: 8px;
-  margin-inline: 10px;
-  width: calc(100% - 20px);
+  border-radius: 4px;
+  margin-inline: 8px;
+  margin-block: 2px;
+  width: calc(100% - 16px);
+  height: 36px;
+  line-height: 36px;
+  font-size: 13px;
+  font-weight: 500;
+  padding-inline: 12px !important;
 }
 
 .sahabad-navy-menu.ant-menu-dark .ant-menu-item:hover {
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
 .sahabad-navy-menu.ant-menu-dark .ant-menu-item-selected {
-  background-color: #ea580c !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
   font-weight: 600;
 }
 
-.dark .sahabad-navy-menu.ant-menu-dark .ant-menu-item-selected {
-  background-color: #ea580c !important;
-  color: #ffffff !important;
+.sahabad-navy-menu.ant-menu-dark .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background-color: #ea580c;
+  border-radius: 0 2px 2px 0;
+}
+
+.dark .sahabad-navy-menu.ant-menu-dark .ant-menu-item-selected::before {
+  background-color: #fb923c;
+}
+
+/* Crisp flat Ant Design refinements */
+.ant-card,
+.ant-btn {
+  box-shadow: none !important;
+}
+
+.studio-table .ant-table {
+  border-radius: 0;
+}
+
+.studio-table .ant-table-thead > tr > th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  padding-block: 10px;
+}
+
+.studio-table .ant-table-tbody > tr > td {
+  padding-block: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+.studio-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.studio-segmented.ant-segmented {
+  border: 1px solid var(--border);
+  padding: 2px;
+}
+
+.studio-collapse.ant-collapse {
+  border: none;
+  background: transparent;
+}
+
+.studio-collapse.ant-collapse > .ant-collapse-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.studio-collapse.ant-collapse > .ant-collapse-item:last-child {
+  border-bottom: none;
+}
+
+.studio-collapse.ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  padding: 12px 16px;
+}
+
+.studio-collapse.ant-collapse > .ant-collapse-item > .ant-collapse-content {
+  border-top: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.studio-tabs .ant-tabs-nav {
+  margin-bottom: 20px;
+}
+
+.studio-tabs .ant-tabs-nav::before {
+  border-bottom: 1px solid var(--border);
+}
+
+.studio-tabs .ant-tabs-tab {
+  font-size: 13px;
+  font-weight: 500;
+  padding-block: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {

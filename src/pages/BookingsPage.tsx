@@ -1,7 +1,6 @@
 import {
   CheckCircleOutlined,
   EnvironmentOutlined,
-  InfoCircleOutlined,
   PlayCircleOutlined,
   PlusOutlined,
   SearchOutlined,
@@ -10,7 +9,6 @@ import {
 import {
   Alert,
   Button,
-  Card,
   Col,
   Descriptions,
   Drawer,
@@ -25,7 +23,6 @@ import {
   Space,
   Steps,
   Table,
-  Tag,
   Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -55,9 +52,10 @@ import type {
   ServiceBooking,
   ServiceType,
   ServiceZone,
+  Technician,
 } from '../types/domain';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text } = Typography;
 
 const ZONES: ServiceZone[] = [
   'Zone Central',
@@ -234,12 +232,12 @@ export function BookingsPage() {
       title: copy.bookings.tableColumns.code,
       dataIndex: 'bookingCode',
       key: 'bookingCode',
-      width: 110,
+      width: 105,
       render: (code: string, record) => (
         <button
           type="button"
           onClick={() => openDispatchDrawer(record.id)}
-          className="font-mono text-xs font-semibold text-accent hover:underline"
+          className="tabular-nums font-mono text-[12px] font-semibold text-accent hover:underline"
         >
           {code}
         </button>
@@ -250,13 +248,15 @@ export function BookingsPage() {
       key: 'service',
       render: (_, record) => (
         <div>
-          <div className="font-semibold text-text">
+          <div className="text-[13px] font-semibold text-text">
             {getLocalizedServiceTitle(record)}
           </div>
-          <div className="text-xs text-text-muted">
+          <div className="text-[11px] text-text-muted">
             {record.customerLabel}
             {record.roomLabel ? ` · ${record.roomLabel}` : ''}
-            {record.quantity && record.quantity > 1 ? ` (×${record.quantity})` : ''}
+            {record.quantity && record.quantity > 1 ? (
+              <span className="tabular-nums font-mono"> (×{record.quantity})</span>
+            ) : null}
           </div>
         </div>
       ),
@@ -273,14 +273,16 @@ export function BookingsPage() {
     {
       title: copy.bookings.tableColumns.zone,
       key: 'zone',
-      width: 150,
+      width: 145,
       render: (_, record) => (
-        <div className="text-xs">
+        <div className="text-[12px]">
           <div className="font-medium text-text">
-            <EnvironmentOutlined className="mr-1 text-accent" />
+            <EnvironmentOutlined className="mr-1 text-accent" style={{ fontSize: 11 }} />
             {ZONE_LABEL[record.zone][locale]}
           </div>
-          <div className="text-text-muted">{record.scheduledSlot}</div>
+          <div className="tabular-nums font-mono text-[11px] text-text-muted">
+            {record.scheduledSlot}
+          </div>
         </div>
       ),
     },
@@ -297,21 +299,29 @@ export function BookingsPage() {
       title: copy.bookings.tableColumns.technician,
       dataIndex: 'assignedTechnicianId',
       key: 'technician',
-      width: 150,
+      width: 140,
       render: (techId: string | null) => {
         if (!techId) {
-          return <Text type="secondary" className="text-xs">{copy.bookings.unassigned}</Text>;
+          return (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {copy.bookings.unassigned}
+            </Text>
+          );
         }
-        return <span className="text-xs font-medium text-text">{techById.get(techId)?.name ?? techId}</span>;
+        return (
+          <span className="text-[12px] font-medium text-text">
+            {techById.get(techId)?.name ?? techId}
+          </span>
+        );
       },
     },
     {
       title: copy.bookings.tableColumns.actions,
       key: 'actions',
-      width: 215,
+      width: 225,
       align: 'right',
       render: (_, record) => (
-        <Space size="small" wrap>
+        <Space size={6} wrap>
           <Button
             size="small"
             icon={<UserSwitchOutlined />}
@@ -366,21 +376,118 @@ export function BookingsPage() {
     },
   ];
 
+  const technicianColumns: ColumnsType<Technician> = [
+    {
+      title: locale === 'id' ? 'Teknisi' : 'Technician',
+      dataIndex: 'name',
+      key: 'name',
+      render: (name: string) => (
+        <span className="text-[13px] font-semibold text-text">{name}</span>
+      ),
+    },
+    {
+      title: locale === 'id' ? 'Zona Asal' : 'Home Zone',
+      dataIndex: 'homeZone',
+      key: 'homeZone',
+      width: 140,
+      render: (zone: ServiceZone) => (
+        <span className="text-[12px] text-text-muted">
+          {ZONE_LABEL[zone][locale]}
+        </span>
+      ),
+    },
+    {
+      title: locale === 'id' ? 'Keahlian' : 'Specialties',
+      dataIndex: 'specialties',
+      key: 'specialties',
+      render: (specialties: ServiceType[]) => (
+        <div className="flex flex-wrap gap-1">
+          {specialties.map((sp) => (
+            <ServiceCategoryTag key={sp} category={sp} locale={locale} />
+          ))}
+        </div>
+      ),
+    },
+    {
+      title: copy.bookings.activeJobsLabel,
+      key: 'capacity',
+      width: 120,
+      render: (_, tech) => (
+        <span className="tabular-nums font-mono text-[12px] text-text">
+          {tech.activeJobsCount} / {tech.maxDailyJobs}
+        </span>
+      ),
+    },
+    {
+      title: locale === 'id' ? 'Shift' : 'Status',
+      dataIndex: 'availability',
+      key: 'availability',
+      width: 120,
+      render: (availability: Technician['availability']) => {
+        const dot =
+          availability === 'Available'
+            ? 'var(--dot-success)'
+            : availability === 'On Duty'
+              ? 'var(--dot-scheduled)'
+              : 'var(--dot-maint)';
+        const label =
+          availability === 'Available'
+            ? copy.bookings.shiftAvailable
+            : availability === 'On Duty'
+              ? copy.bookings.shiftOnDuty
+              : copy.bookings.shiftOff;
+        return (
+          <span
+            className={
+              availability === 'Off Shift'
+                ? 'studio-pill studio-pill-muted'
+                : 'studio-pill'
+            }
+          >
+            <span
+              className="studio-dot"
+              style={{ backgroundColor: dot }}
+              aria-hidden="true"
+            />
+            <span>{label}</span>
+          </span>
+        );
+      },
+    },
+    {
+      title: locale === 'id' ? 'Kontrol' : 'Control',
+      key: 'control',
+      width: 130,
+      align: 'right',
+      render: (_, tech) => (
+        <Button
+          size="small"
+          onClick={() => dispatch(toggleTechnicianShift(tech.id))}
+        >
+          {tech.availability === 'Off Shift'
+            ? copy.bookings.putOnShift
+            : copy.bookings.putOffShift}
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Title level={1} style={{ margin: 0, fontSize: '1.65rem' }}>
+    <div className="space-y-5">
+      {/* Flat Editorial Header */}
+      <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 max-w-2xl">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <h1 className="m-0 text-[24px] font-bold leading-tight tracking-[-0.02em] text-text sm:text-[26px]">
               {copy.bookings.pageTitle}
-            </Title>
-            <Tag color="orange" bordered={false}>
+            </h1>
+            <span className="studio-pill studio-pill-muted">
               {copy.conceptFlowLabel}
-            </Tag>
+            </span>
           </div>
-          <Paragraph type="secondary" style={{ marginBottom: 0, marginTop: 4, maxWidth: '68ch' }}>
+          <p className="mb-0 mt-1 text-[13px] leading-relaxed text-text-muted">
             {copy.bookings.pageSubtitle}
-          </Paragraph>
+          </p>
         </div>
         <Button
           type="primary"
@@ -390,15 +497,14 @@ export function BookingsPage() {
         >
           {copy.bookings.createButton}
         </Button>
+      </header>
+
+      {/* Quiet inline disclaimer strip */}
+      <div className="studio-disclaimer" role="note">
+        {copy.disclaimer}
       </div>
 
-      <Alert
-        type="info"
-        showIcon
-        icon={<InfoCircleOutlined />}
-        message={copy.disclaimer}
-      />
-
+      {/* Transient feedback alerts only */}
       {validationError && (
         <Alert
           type="error"
@@ -413,135 +519,121 @@ export function BookingsPage() {
         <Alert type="success" showIcon message={actionNotice} />
       )}
 
-      {/* Filter Toolbar */}
-      <Card size="small">
-        <Row gutter={[12, 12]} align="middle">
-          <Col xs={24} md={10}>
-            <Input
-              allowClear
-              prefix={<SearchOutlined />}
-              placeholder={copy.bookings.searchPlaceholder}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </Col>
-          <Col xs={12} md={6}>
-            <Select
-              className="w-full"
-              aria-label={copy.bookings.filterCategory}
-              value={serviceFilter}
-              onChange={(val) => dispatch(setServiceFilter(val))}
-              options={[
-                { label: `${copy.bookings.filterCategory}: ${copy.bookings.allOption}`, value: 'ALL' },
-                { label: SERVICE_TYPE_LABEL.Installation[locale], value: 'Installation' },
-                { label: SERVICE_TYPE_LABEL.Repair[locale], value: 'Repair' },
-                { label: SERVICE_TYPE_LABEL.Maintenance[locale], value: 'Maintenance' },
-                { label: SERVICE_TYPE_LABEL.Delivery[locale], value: 'Delivery' },
-              ]}
-            />
-          </Col>
-          <Col xs={12} md={6}>
-            <Select
-              className="w-full"
-              aria-label={copy.bookings.filterStatus}
-              value={statusFilter}
-              onChange={(val) => dispatch(setStatusFilter(val))}
-              options={[
-                { label: `${copy.bookings.filterStatus}: ${copy.bookings.allOption}`, value: 'ALL' },
-                { label: STATUS_DISPLAY.Booked[locale], value: 'Booked' },
-                { label: STATUS_DISPLAY.Assigned[locale], value: 'Assigned' },
-                { label: STATUS_DISPLAY['In Progress'][locale], value: 'In Progress' },
-                { label: STATUS_DISPLAY.Completed[locale], value: 'Completed' },
-              ]}
-            />
-          </Col>
-          <Col xs={24} md={2}>
-            <Button
-              block
-              onClick={() => {
-                setSearchQuery('');
-                dispatch(setServiceFilter('ALL'));
-                dispatch(setStatusFilter('ALL'));
-              }}
-            >
-              {copy.bookings.resetFilters}
-            </Button>
-          </Col>
-        </Row>
-      </Card>
+      {/* Single Fused [Filters + Bookings Table] Container */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="border-b border-border bg-bg px-4 py-2.5">
+          <Row gutter={[10, 10]} align="middle">
+            <Col xs={24} md={10}>
+              <Input
+                allowClear
+                size="small"
+                prefix={<SearchOutlined className="text-text-muted" />}
+                placeholder={copy.bookings.searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </Col>
+            <Col xs={12} md={6}>
+              <Select
+                size="small"
+                className="w-full"
+                aria-label={copy.bookings.filterCategory}
+                value={serviceFilter}
+                onChange={(val) => dispatch(setServiceFilter(val))}
+                options={[
+                  {
+                    label: `${copy.bookings.filterCategory}: ${copy.bookings.allOption}`,
+                    value: 'ALL',
+                  },
+                  {
+                    label: SERVICE_TYPE_LABEL.Installation[locale],
+                    value: 'Installation',
+                  },
+                  { label: SERVICE_TYPE_LABEL.Repair[locale], value: 'Repair' },
+                  {
+                    label: SERVICE_TYPE_LABEL.Maintenance[locale],
+                    value: 'Maintenance',
+                  },
+                  {
+                    label: SERVICE_TYPE_LABEL.Delivery[locale],
+                    value: 'Delivery',
+                  },
+                ]}
+              />
+            </Col>
+            <Col xs={12} md={5}>
+              <Select
+                size="small"
+                className="w-full"
+                aria-label={copy.bookings.filterStatus}
+                value={statusFilter}
+                onChange={(val) => dispatch(setStatusFilter(val))}
+                options={[
+                  {
+                    label: `${copy.bookings.filterStatus}: ${copy.bookings.allOption}`,
+                    value: 'ALL',
+                  },
+                  { label: STATUS_DISPLAY.Booked[locale], value: 'Booked' },
+                  { label: STATUS_DISPLAY.Assigned[locale], value: 'Assigned' },
+                  {
+                    label: STATUS_DISPLAY['In Progress'][locale],
+                    value: 'In Progress',
+                  },
+                  { label: STATUS_DISPLAY.Completed[locale], value: 'Completed' },
+                ]}
+              />
+            </Col>
+            <Col xs={24} md={3}>
+              <Button
+                size="small"
+                block
+                onClick={() => {
+                  setSearchQuery('');
+                  dispatch(setServiceFilter('ALL'));
+                  dispatch(setStatusFilter('ALL'));
+                }}
+              >
+                {copy.bookings.resetFilters}
+              </Button>
+            </Col>
+          </Row>
+        </div>
 
-      {/* Bookings Table */}
-      <Card styles={{ body: { padding: 0 } }}>
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={filteredBookings}
-          pagination={{ pageSize: 8, hideOnSinglePage: true }}
-          scroll={{ x: 860 }}
-          locale={{
-            emptyText: (
-              <Empty description={copy.bookings.emptyOrders} />
-            ),
-          }}
-        />
-      </Card>
+        <div className="studio-table">
+          <Table
+            rowKey="id"
+            columns={columns}
+            dataSource={filteredBookings}
+            pagination={{ pageSize: 8, hideOnSinglePage: true }}
+            scroll={{ x: 860 }}
+            locale={{
+              emptyText: <Empty description={copy.bookings.emptyOrders} />,
+            }}
+          />
+        </div>
+      </section>
 
-      {/* Technician Roster & Shift Controls */}
-      <Card
-        title={copy.bookings.rosterTitle}
-        extra={<Text type="secondary" className="hidden text-xs sm:inline">{copy.bookings.rosterHint}</Text>}
-      >
-        <Row gutter={[12, 12]}>
-          {technicians.map((tech) => {
-            const availTagColor =
-              tech.availability === 'Available'
-                ? 'green'
-                : tech.availability === 'On Duty'
-                  ? 'blue'
-                  : 'default';
-            const availLabel =
-              tech.availability === 'Available'
-                ? copy.bookings.shiftAvailable
-                : tech.availability === 'On Duty'
-                  ? copy.bookings.shiftOnDuty
-                  : copy.bookings.shiftOff;
-
-            return (
-              <Col xs={24} sm={12} lg={8} key={tech.id}>
-                <div className="flex h-full flex-col justify-between gap-2 rounded-lg border border-border bg-surface-muted p-3">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-semibold text-text">{tech.name}</span>
-                      <Tag color={availTagColor} bordered={false} style={{ marginInlineEnd: 0 }}>
-                        {availLabel}
-                      </Tag>
-                    </div>
-                    <div className="mt-1 text-xs text-text-muted">
-                      {ZONE_LABEL[tech.homeZone][locale]} · {copy.bookings.activeJobsLabel}:{' '}
-                      {tech.activeJobsCount}/{tech.maxDailyJobs}
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {tech.specialties.map((sp) => (
-                        <Tag key={sp} style={{ fontSize: 11, marginInlineEnd: 0 }}>
-                          {SERVICE_TYPE_LABEL[sp][locale]}
-                        </Tag>
-                      ))}
-                    </div>
-                  </div>
-                  <Button
-                    size="small"
-                    onClick={() => dispatch(toggleTechnicianShift(tech.id))}
-                  >
-                    {tech.availability === 'Off Shift'
-                      ? copy.bookings.putOnShift
-                      : copy.bookings.putOffShift}
-                  </Button>
-                </div>
-              </Col>
-            );
-          })}
-        </Row>
-      </Card>
+      {/* Compact Technician Shift Matrix */}
+      <section className="overflow-hidden rounded-[6px] border border-border bg-surface">
+        <div className="flex flex-col gap-1 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="m-0 text-[14px] font-semibold text-text">
+            {copy.bookings.rosterTitle}
+          </h2>
+          <span className="text-[11px] text-text-muted">
+            {copy.bookings.rosterHint}
+          </span>
+        </div>
+        <div className="studio-table">
+          <Table
+            rowKey="id"
+            size="small"
+            columns={technicianColumns}
+            dataSource={technicians}
+            pagination={false}
+            scroll={{ x: 740 }}
+          />
+        </div>
+      </section>
 
       {/* Order Detail & Dispatch Drawer */}
       <Drawer
@@ -556,11 +648,11 @@ export function BookingsPage() {
       >
         {selectedBooking && (
           <div className="space-y-5">
-            <div>
-              <div className="mb-2 flex items-center gap-2">
-                <Tag color="orange" bordered={false}>
+            <div className="rounded-[6px] border border-border bg-bg p-3.5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="studio-pill studio-pill-muted">
                   {copy.bookings.stepperTitle}
-                </Tag>
+                </span>
                 <BookingStageTag status={selectedBooking.status} locale={locale} />
               </div>
               <Steps
@@ -572,7 +664,6 @@ export function BookingsPage() {
               />
             </div>
 
-            {/* Direct status advancement control */}
             {selectedBooking.status === 'Assigned' && (
               <Button
                 type="primary"
@@ -596,7 +687,7 @@ export function BookingsPage() {
 
             <Descriptions column={1} bordered size="small">
               <Descriptions.Item label={copy.bookings.metaService}>
-                <Space size="small">
+                <Space size={8}>
                   <span className="font-semibold">
                     {getLocalizedServiceTitle(selectedBooking)}
                   </span>
@@ -610,16 +701,23 @@ export function BookingsPage() {
                 {selectedBooking.customerLabel}
               </Descriptions.Item>
               <Descriptions.Item label={copy.bookings.metaRoomQty}>
-                {selectedBooking.roomLabel ?? '—'} · ×{selectedBooking.quantity ?? 1}
+                {selectedBooking.roomLabel ?? '—'} ·{' '}
+                <span className="tabular-nums font-mono">
+                  ×{selectedBooking.quantity ?? 1}
+                </span>
               </Descriptions.Item>
               <Descriptions.Item label={copy.bookings.metaDate}>
-                {selectedBooking.preferredDate ?? '—'}
+                <span className="tabular-nums font-mono text-[12px]">
+                  {selectedBooking.preferredDate ?? '—'}
+                </span>
               </Descriptions.Item>
               <Descriptions.Item label={copy.bookings.metaZone}>
                 {ZONE_LABEL[selectedBooking.zone][locale]}
               </Descriptions.Item>
               <Descriptions.Item label={copy.bookings.metaSlot}>
-                {selectedBooking.scheduledSlot}
+                <span className="tabular-nums font-mono text-[12px]">
+                  {selectedBooking.scheduledSlot}
+                </span>
               </Descriptions.Item>
               <Descriptions.Item label={copy.bookings.metaNotes}>
                 {selectedBooking.notes}
@@ -627,82 +725,100 @@ export function BookingsPage() {
             </Descriptions>
 
             <div>
-              <Title level={5} style={{ marginBottom: 4 }}>
+              <h3 className="m-0 text-[13px] font-semibold text-text">
                 {copy.bookings.recommendationsTitle}
-              </Title>
-              <Text type="secondary" className="text-xs">
+              </h3>
+              <p className="mb-3 mt-1 text-[11px] leading-relaxed text-text-muted">
                 {copy.bookings.recommendationsHint}
-              </Text>
-              <List
-                className="mt-3"
-                dataSource={rankedRecommendations}
-                renderItem={(rec) => {
-                  const isAssignedHere =
-                    selectedBooking.assignedTechnicianId === rec.technician.id;
-                  const canAssign =
-                    rec.eligible &&
-                    !isAssignedHere &&
-                    selectedBooking.status !== 'In Progress' &&
-                    selectedBooking.status !== 'Completed';
+              </p>
+              <div className="overflow-hidden rounded-[6px] border border-border">
+                <List
+                  dataSource={rankedRecommendations}
+                  renderItem={(rec) => {
+                    const isAssignedHere =
+                      selectedBooking.assignedTechnicianId === rec.technician.id;
+                    const canAssign =
+                      rec.eligible &&
+                      !isAssignedHere &&
+                      selectedBooking.status !== 'In Progress' &&
+                      selectedBooking.status !== 'Completed';
 
-                  return (
-                    <List.Item
-                      actions={[
-                        isAssignedHere ? (
-                          <Tag color="green" key="assigned" style={{ marginInlineEnd: 0 }}>
-                            {copy.bookings.assignedBadge}
-                          </Tag>
-                        ) : (
-                          <Button
-                            key="assign"
-                            size="small"
-                            type={rec.isRecommended ? 'primary' : 'default'}
-                            disabled={!canAssign}
-                            onClick={() =>
-                              dispatch(
-                                assignTechnician({
-                                  bookingId: selectedBooking.id,
-                                  technicianId: rec.technician.id,
-                                }),
-                              )
-                            }
-                          >
-                            {copy.bookings.assignThisTech}
-                          </Button>
-                        ),
-                      ]}
-                    >
-                      <List.Item.Meta
-                        title={
-                          <Space size="small" wrap>
-                            <span>{rec.technician.name}</span>
-                            {rec.isRecommended && (
-                              <Tag color="orange" bordered={false}>
-                                {copy.bookings.recommendedBadge}
-                              </Tag>
-                            )}
-                            {!rec.eligible && (
-                              <Tag color="red" bordered={false}>
-                                {copy.bookings.ineligibleBadge}
-                              </Tag>
-                            )}
-                          </Space>
-                        }
-                        description={
-                          <div className="text-xs">
-                            <div>{rec.summaryReason}</div>
-                            <div className="text-text-muted">
-                              {ZONE_LABEL[rec.technician.homeZone][locale]} ·{' '}
-                              {rec.technician.activeJobsCount}/{rec.technician.maxDailyJobs}{' '}
-                              {copy.bookings.activeJobsLabel.toLowerCase()}
+                    return (
+                      <List.Item
+                        style={{ padding: '12px 14px' }}
+                        actions={[
+                          isAssignedHere ? (
+                            <span
+                              key="assigned"
+                              className="studio-pill"
+                            >
+                              <span
+                                className="studio-dot"
+                                style={{ backgroundColor: 'var(--dot-success)' }}
+                                aria-hidden="true"
+                              />
+                              <span>{copy.bookings.assignedBadge}</span>
+                            </span>
+                          ) : (
+                            <Button
+                              key="assign"
+                              size="small"
+                              type={rec.isRecommended ? 'primary' : 'default'}
+                              disabled={!canAssign}
+                              onClick={() =>
+                                dispatch(
+                                  assignTechnician({
+                                    bookingId: selectedBooking.id,
+                                    technicianId: rec.technician.id,
+                                  }),
+                                )
+                              }
+                            >
+                              {copy.bookings.assignThisTech}
+                            </Button>
+                          ),
+                        ]}
+                      >
+                        <List.Item.Meta
+                          title={
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[13px] font-semibold text-text">
+                                {rec.technician.name}
+                              </span>
+                              {rec.isRecommended && (
+                                <span className="studio-pill studio-pill-accent">
+                                  {copy.bookings.recommendedBadge}
+                                </span>
+                              )}
+                              {!rec.eligible && (
+                                <span className="studio-pill studio-pill-muted">
+                                  <span
+                                    className="studio-dot"
+                                    style={{ backgroundColor: '#DC2626' }}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{copy.bookings.ineligibleBadge}</span>
+                                </span>
+                              )}
                             </div>
-                          </div>
-                        }
-                      />
-                    </List.Item>
-                  );
-                }}
-              />
+                          }
+                          description={
+                            <div className="mt-0.5 text-[11px] leading-snug text-text-muted">
+                              <div>{rec.summaryReason}</div>
+                              <div className="tabular-nums mt-0.5 font-mono">
+                                {ZONE_LABEL[rec.technician.homeZone][locale]} ·{' '}
+                                {rec.technician.activeJobsCount}/
+                                {rec.technician.maxDailyJobs}{' '}
+                                {copy.bookings.activeJobsLabel.toLowerCase()}
+                              </div>
+                            </div>
+                          }
+                        />
+                      </List.Item>
+                    );
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}
